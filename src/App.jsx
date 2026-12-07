@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CAMPUS_CLUBS, CATEGORIES, EVENTS_DATA } from "./eventsData";
+import LandingPage from "./LandingPage";
 
 const STORAGE_KEY = "relay_registered_event_ids_v1";
 const SIDEBAR_STORAGE_KEY = "relay_sidebar_collapsed_v1";
 
-// Local campus week: Monday Dec 7 – Sunday Dec 13, 2026
 function isThisWeek(dateISO) {
   return dateISO >= "2026-12-07" && dateISO <= "2026-12-13";
 }
 
 /* ---------- Minimal Line Icons ---------- */
+function IconHome({ size = 17 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V20h14V9.5" />
+    </svg>
+  );
+}
+
 function IconSearch({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -33,17 +42,6 @@ function IconPin({ size = 15 }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 1 1 13 0c0 5.6-6.5 11-6.5 11Z" />
       <circle cx="12" cy="10" r="2.2" />
-    </svg>
-  );
-}
-
-function IconGrid({ size = 17 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </svg>
   );
 }
@@ -385,17 +383,17 @@ function EventPosterArtwork({ type, alt, isBanner = false }) {
 }
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: IconGrid },
+  { id: "home", label: "Home", icon: IconHome },
   { id: "discover", label: "Discover Events", icon: IconCalendar },
-  { id: "clubs", label: "My Clubs", icon: IconUsers },
+  { id: "clubs", label: "Clubs", icon: IconUsers },
   { id: "tasks", label: "Tasks", icon: IconCheckSquare },
   { id: "resources", label: "Resources", icon: IconFolder },
   { id: "notifications", label: "Notifications", icon: IconBell, badge: 3 },
 ];
 
 export default function App() {
-  /* ---------- Global Navigation State ---------- */
-  const [activeNav, setActiveNav] = useState("discover");
+  /* ---------- Start on Landing Page ("home") first ---------- */
+  const [activeNav, setActiveNav] = useState("home");
   const [selectedWorkspace, setSelectedWorkspace] = useState("All my clubs");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -470,7 +468,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [activeNav, selectedEventId, isPaused, userPaused, prefersReducedMotion, featuredEvents.length]);
 
-  /* ---------- Autocomplete Suggestions (Up to 5) ---------- */
+  /* ---------- Autocomplete Suggestions ---------- */
   const suggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -576,6 +574,17 @@ export default function App() {
     }
   }
 
+  /* ---------- Show Landing Page First when activeNav === "home" ---------- */
+  if (activeNav === "home") {
+    return (
+      <LandingPage
+        onOpenDiscover={() => handleNavSelect("discover")}
+        onOpenLogin={() => handleNavSelect("discover")}
+        registeredCount={registeredIds.length}
+      />
+    );
+  }
+
   const activeEvent = EVENTS_DATA.find((ev) => ev.id === selectedEventId);
   const sidebarWidth = sidebarCollapsed ? "74px" : "244px";
 
@@ -585,11 +594,10 @@ export default function App() {
     return (
       <div style={{ display: "flex", flexDirection: "column", height: "100%", justifyContent: "space-between", padding: compact ? "16px 10px" : "18px 14px" }}>
         <div>
-          {/* Brand Row + Collapse Toggle */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: compact ? "center" : "space-between", marginBottom: "16px", padding: "0 4px" }}>
             <button
               type="button"
-              onClick={returnToDiscover}
+              onClick={() => handleNavSelect("home")}
               className="relay-focus"
               style={{ display: "flex", alignItems: "center", gap: "10px", background: "none", border: "none", padding: 0, cursor: "pointer", color: "#FAF8F3" }}
             >
@@ -628,7 +636,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Expand button when collapsed */}
           {compact && !isMobile && (
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
               <button
@@ -655,7 +662,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Workspace / Club Scope Switcher */}
           {!compact && (
             <div style={{ marginBottom: "18px" }}>
               <label htmlFor={isMobile ? "mobile-ws-select" : "desktop-ws-select"} style={{ display: "block", fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#8E9B94", marginBottom: "6px", paddingLeft: "4px" }}>
@@ -687,7 +693,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Primary Navigation Links */}
           <nav aria-label="Global workspace navigation" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -740,7 +745,6 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Bottom Role Pill & Settings */}
         <div style={{ borderTop: "1px solid #28312D", paddingTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
           {!compact && (
             <div style={{ padding: "8px 10px", borderRadius: "10px", backgroundColor: "#1B221F", border: "1px solid #2A3430" }}>
@@ -803,7 +807,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAF8F3", color: "#202522", fontFamily: "'DM Sans', system-ui, sans-serif", display: "flex" }}>
+    <div style={{ width: "100%", minHeight: "100vh", backgroundColor: "#FAF8F3", color: "#202522", fontFamily: "'DM Sans', system-ui, sans-serif", display: "flex" }}>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
         .relay-heading { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
@@ -841,6 +845,7 @@ export default function App() {
         }
         .app-shell-main {
           flex: 1;
+          width: 100%;
           min-width: 0;
           transition: margin-left 180ms ease;
         }
@@ -944,9 +949,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Content Area */}
+      {/* Full-Width Main Content Area */}
       <div className="app-shell-main" style={{ marginLeft: sidebarWidth }}>
-        {/* Mobile Top Navigation Bar */}
         <header className="mobile-topbar">
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button
@@ -965,16 +969,76 @@ export default function App() {
 
           <button
             type="button"
-            onClick={returnToDiscover}
+            onClick={() => handleNavSelect("home")}
             style={{ backgroundColor: "#185844", color: "#FFFFFF", border: "none", borderRadius: "999px", padding: "6px 12px", fontSize: "12.5px", fontWeight: 700, cursor: "pointer" }}
           >
-            Discover ({registeredIds.length})
+            Home
           </button>
         </header>
 
-        {/* Non-Discover Workspace Route Notice (Owned by teammates) */}
-        {activeNav !== "discover" ? (
-          <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "36px 24px 72px" }}>
+        {activeNav === "clubs" ? (
+          <main style={{ width: "100%", padding: "32px 32px 72px" }}>
+            <div style={{ marginBottom: "24px" }}>
+              <h1 className="relay-heading" style={{ fontSize: "30px", margin: "0 0 6px" }}>
+                Campus Clubs
+              </h1>
+              <p style={{ margin: 0, fontSize: "14.5px", color: "#5C635E" }}>
+                Explore active student clubs and click any club to filter its upcoming events
+              </p>
+            </div>
+            <div className="events-grid">
+              {CAMPUS_CLUBS.map((club) => {
+                const clubEventsCount = EVENTS_DATA.filter((e) => e.club === club).length;
+                return (
+                  <div
+                    key={club}
+                    style={{
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #E5E0D5",
+                      borderRadius: "16px",
+                      padding: "20px",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: "14px",
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#185844", backgroundColor: "#E3EFE6", padding: "3px 9px", borderRadius: "999px" }}>
+                        {clubEventsCount} {clubEventsCount === 1 ? "event" : "events"}
+                      </span>
+                      <h2 className="relay-heading" style={{ fontSize: "19px", margin: "10px 0 4px" }}>{club}</h2>
+                      <p style={{ margin: 0, fontSize: "13.5px", color: "#5C635E" }}>
+                        Official campus club workspace on Relay
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(club);
+                        handleNavSelect("discover");
+                      }}
+                      className="relay-focus"
+                      style={{
+                        padding: "9px 14px",
+                        borderRadius: "10px",
+                        border: "1px solid #185844",
+                        backgroundColor: "#E3EFE6",
+                        color: "#185844",
+                        fontWeight: 700,
+                        fontSize: "13.5px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      View club events
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </main>
+        ) : activeNav !== "discover" ? (
+          <main style={{ width: "100%", padding: "36px 32px 72px" }}>
             <div style={{ backgroundColor: "#FFFFFF", border: "1px solid #E5E0D5", borderRadius: "18px", padding: "36px 28px" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "#185844", backgroundColor: "#E3EFE6", padding: "4px 10px", borderRadius: "999px" }}>
                 Global Navigation • {selectedWorkspace}
@@ -985,21 +1049,28 @@ export default function App() {
               <p style={{ margin: "0 0 20px", fontSize: "15px", color: "#5C635E", maxWidth: "560px", lineHeight: 1.6 }}>
                 This workspace module is maintained separately by your Relay teammates. Your registered events ({registeredIds.length}) remain synced across the navigation bar.
               </p>
-              <button
-                type="button"
-                onClick={returnToDiscover}
-                className="relay-focus"
-                style={{ padding: "11px 18px", borderRadius: "10px", border: "none", backgroundColor: "#185844", color: "#FFFFFF", fontWeight: 700, fontSize: "14px", cursor: "pointer" }}
-              >
-                Return to Discover Events
-              </button>
+              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={returnToDiscover}
+                  className="relay-focus"
+                  style={{ padding: "11px 18px", borderRadius: "10px", border: "none", backgroundColor: "#185844", color: "#FFFFFF", fontWeight: 700, fontSize: "14px", cursor: "pointer" }}
+                >
+                  Go to Discover Events
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavSelect("home")}
+                  className="relay-focus"
+                  style={{ padding: "11px 18px", borderRadius: "10px", border: "1px solid #DFD9CC", backgroundColor: "#FFFFFF", color: "#202522", fontWeight: 600, fontSize: "14px", cursor: "pointer" }}
+                >
+                  Back to Home (Landing Page)
+                </button>
+              </div>
             </div>
           </main>
         ) : activeEvent ? (
-          /* =====================================================================
-              EXPANDED EVENT DETAILS VIEW
-             ===================================================================== */
-          <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "24px 24px 72px" }}>
+          <main style={{ width: "100%", padding: "24px 32px 72px" }}>
             <button
               type="button"
               onClick={returnToDiscover}
@@ -1165,9 +1236,9 @@ export default function App() {
           </main>
         ) : (
           /* =====================================================================
-              DISCOVER EVENTS PAGE
+              DISCOVER EVENTS PAGE (FULL WIDTH)
              ===================================================================== */
-          <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "26px 24px 72px" }}>
+          <main style={{ width: "100%", padding: "28px 32px 72px" }}>
             <section aria-label="Search events" style={{ marginBottom: "18px" }}>
               <div className="discover-header-row">
                 <div>
