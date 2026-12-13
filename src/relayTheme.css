@@ -1,0 +1,219 @@
+:root {
+    --relay-bg-canvas: #faf9f6;
+    --relay-bg-sidebar: #f4f1ea;
+    --relay-bg-card: #ffffff;
+    --relay-bg-subtle: #efece4;
+    --relay-bg-hover: #eae5da;
+    --relay-active-pill: #efe5d1;
+    --relay-active-pill-border: #e2d4b7;
+
+    --relay-text-primary: #181715;
+    --relay-text-secondary: #6b665d;
+    --relay-text-muted: #8d877c;
+
+    --relay-border-light: #e6e1d6;
+    --relay-border-medium: #d8d1c3;
+
+    --relay-btn-dark: #181817;
+    --relay-btn-dark-hover: #2c2b28;
+    --relay-btn-dark-text: #ffffff;
+
+    --relay-accent-green: #2e8b57;
+    --relay-accent-green-bg: #e7f4ec;
+    --relay-accent-amber: #b4690e;
+    --relay-accent-amber-bg: #fdf2e2;
+    --relay-accent-purple: #6b4eff;
+    --relay-accent-purple-bg: #efecff;
+
+    --relay-shadow-card: 0 1px 2px rgba(24, 23, 21, 0.04), 0 6px 20px rgba(24, 23, 21, 0.03);
+}
+
+.relay-theme-root {
+    background-color: var(--relay-bg-canvas);
+    color: var(--relay-text-primary);
+    min-height: 100vh;
+    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.relay-theme-sidebar {
+    background-color: var(--relay-bg-sidebar);
+    border-right: 1px solid var(--relay-border-light);
+    color: var(--relay-text-primary);
+}
+
+.relay-theme-nav-btn {
+    background: transparent;
+    color: var(--relay-text-secondary);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.relay-theme-nav-btn:hover {
+    background-color: var(--relay-bg-hover);
+    color: var(--relay-text-primary);
+}
+
+.relay-theme-nav-btn.is-active {
+    background-color: var(--relay-active-pill);
+    border-color: var(--relay-active-pill-border);
+    color: var(--relay-text-primary);
+    font-weight: 600;
+}
+
+.relay-theme-card {
+    background-color: var(--relay-bg-card);
+    border: 1px solid var(--relay-border-light);
+    border-radius: 14px;
+    box-shadow: var(--relay-shadow-card);
+}
+
+.relay-theme-input {
+    background-color: var(--relay-bg-card);
+    border: 1px solid var(--relay-border-light);
+    color: var(--relay-text-primary);
+    border-radius: 10px;
+}
+
+.relay-theme-btn-primary {
+    background-color: var(--relay-btn-dark);
+    color: var(--relay-btn-dark-text);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 150ms ease;
+}
+
+.relay-theme-btn-primary:hover {
+    background-color: var(--relay-btn-dark-hover);
+}
+
+/* Sidebar menu buttons & badges (warm editorial look) */
+.relay-theme-sidebar button,
+.relay-theme-sidebar a {
+    color: var(--relay-text-secondary);
+    background: transparent;
+    border-radius: 10px;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.relay-theme-sidebar button:hover,
+.relay-theme-sidebar a:hover {
+    background-color: var(--relay-bg-hover);
+    color: var(--relay-text-primary);
+}
+
+.relay-theme-sidebar .is-active,
+.relay-theme-sidebar [aria-current="page"] {
+    background-color: var(--relay-active-pill);
+    color: var(--relay-text-primary);
+    font-weight: 600;
+    border: 1px solid var(--relay-active-pill-border);
+}
+
+aside,
+[aria-label="Global workspace navigation"] {
+    background-color: var(--relay-bg-sidebar) !important;
+    color: var(--relay-text-primary) !important;
+}
+
+.relay-theme-nav-btn {
+    color: var(--relay-text-secondary) !important;
+    background: transparent !important;
+}
+
+.relay-theme-nav-btn.is-active {
+    background-color: var(--relay-active-pill) !important;
+    color: var(--relay-text-primary) !important;
+    border: 1px solid var(--relay-active-pill-border) !important;
+}
+
+.relay-theme-nav-btn,
+.relay-theme-nav-btn * {
+    color: var(--relay-text-secondary) !important;
+}
+
+.relay-theme-nav-btn {
+    background-color: transparent !important;
+}
+
+.relay-theme-nav-btn:hover {
+    background-color: var(--relay-bg-hover) !important;
+}
+
+.relay-theme-nav-btn:hover,
+.relay-theme-nav-btn:hover * {
+    color: var(--relay-text-primary) !important;
+}
+
+.relay-theme-nav-btn.is-active {
+    background-color: var(--relay-active-pill) !important;
+    border: 1px solid var(--relay-active-pill-border) !important;
+}
+
+.relay-theme-nav-btn.is-active,
+.relay-theme-nav-btn.is-active * {
+    color: var(--relay-text-primary) !important;
+}
+
+aside h1,
+aside h2,
+aside h3,
+aside p,
+aside label,
+aside span,
+aside div {
+    color: var(--relay-text-primary);
+}
+
+aside button:not(.relay-theme-nav-btn) {
+    color: var(--relay-text-primary) !important;
+}
+
+aside [class*="role"],
+aside [class*="footer"],
+aside [class*="profile"],
+aside [class*="brand"],
+aside [class*="workspace"] {
+    color: var(--relay-text-primary) !important;
+}
+
+/* === Warm Cream (#F8F6F0) + Royal Blue (#2D5BFF) Theme Sync === */
+:root {
+    --relay-bg-page: #F8F6F0;
+    --relay-bg-sidebar: #F3EFE6;
+    --relay-bg-hover: #EAE4D7;
+    --relay-active-pill: #2D5BFF;
+    --relay-active-pill-border: #2448D8;
+    --relay-text-primary: #151922;
+    --relay-text-secondary: #525866;
+}
+
+body,
+#root {
+    background-color: #F8F6F0 !important;
+    color: #151922 !important;
+}
+
+aside {
+    background-color: #F3EFE6 !important;
+    border-right: 1px solid #E2DDD2 !important;
+}
+
+/* Active Sidebar Pill (Royal Blue matching Landing Page) */
+.relay-theme-nav-btn.is-active {
+    background-color: #2D5BFF !important;
+    border: 1px solid #2448D8 !important;
+    border-radius: 12px !important;
+}
+
+.relay-theme-nav-btn.is-active,
+.relay-theme-nav-btn.is-active * {
+    color: #FFFFFF !important;
+}
+
+/* VIEWING ROLE (Member / Lead) Card above Profile */
+aside [style*="VIEWING ROLE"],
+aside div:has(> button) {
+    border-color: #DFD9CC !important;
+}

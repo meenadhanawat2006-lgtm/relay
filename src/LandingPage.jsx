@@ -1,481 +1,662 @@
+import React, { useState } from "react";
+
 export default function LandingPage({
-    onOpenDiscover,
-    onOpenLogin,
-    registeredCount = 0,
+    onNavigate,
+    onSelectNav,
+    setActiveNav,
+    onExplore,
+    onOpenEvents,
+    onOpenClubs,
+    onLogin,
+    eventsCount = 11,
+    clubsCount = "15+",
 }) {
-    const palette = {
-        pageBg: "#FAF8F3",
-        surface: "#FFFFFF",
-        ink: "#202522",
-        muted: "#5C635E",
-        primary: "#185844",
-        onPrimary: "#FFFFFF",
-        sageBg: "#E3EFE6",
-        sageText: "#185844",
-        sidebarBg: "#141A17",
-        sidebarActive: "#185844",
-        sidebarText: "#C9D1CC",
-        border: "#E5E0D5",
+    const [hoveredCard, setHoveredCard] = useState(null);
+    const [exploreHovered, setExploreHovered] = useState(false);
+
+    const goToSection = (sectionId) => {
+        if (sectionId === "discover" && typeof onOpenEvents === "function") {
+            onOpenEvents();
+            return;
+        }
+        if (sectionId === "clubs" && typeof onOpenClubs === "function") {
+            onOpenClubs();
+            return;
+        }
+        if (typeof onNavigate === "function") {
+            onNavigate(sectionId);
+            return;
+        }
+        if (typeof onSelectNav === "function") {
+            onSelectNav(sectionId);
+            return;
+        }
+        if (typeof setActiveNav === "function") {
+            setActiveNav(sectionId);
+            return;
+        }
+        if (typeof onExplore === "function") {
+            onExplore(sectionId);
+        }
+    };
+
+    const handleExploreRelay = () => {
+        if (typeof onExplore === "function") {
+            onExplore();
+            return;
+        }
+        goToSection("home");
     };
 
     return (
         <div
             style={{
-                width: "100%",
                 minHeight: "100vh",
-                backgroundColor: palette.pageBg,
-                color: palette.ink,
-                fontFamily: "'DM Sans', system-ui, sans-serif",
+                width: "100%",
+                backgroundColor: "#F8F6F0",
+                backgroundImage:
+                    "radial-gradient(circle at 50% 18%, #FFFFFF 0%, #F8F6F0 65%, #F2EEE4 100%)",
+                color: "#181C24",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                padding: "24px 28px 28px",
+                boxSizing: "border-box",
+                fontFamily:
+                    'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             }}
         >
-            <style>{`
-        .relay-lp-heading { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
-        .relay-lp-hero-grid {
-          display: grid;
-          grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-          gap: 36px;
-          align-items: center;
-        }
-        .relay-lp-features-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 20px;
-        }
-        @media (max-width: 900px) {
-          .relay-lp-hero-grid { grid-template-columns: 1fr; }
-          .relay-lp-features-grid { grid-template-columns: 1fr; }
-        }
-      `}</style>
-
-            {/* Top Navigation Bar */}
+            {/* Top Bar with Login Button */}
             <header
                 style={{
                     width: "100%",
-                    backgroundColor: palette.surface,
-                    borderBottom: `1px solid ${palette.border}`,
-                    position: "sticky",
-                    top: 0,
-                    zIndex: 20,
-                }}
-            >
-                <div
-                    style={{
-                        maxWidth: "1240px",
-                        margin: "0 auto",
-                        padding: "14px 28px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "16px",
-                        flexWrap: "wrap",
-                    }}
-                >
-                    <a
-                        href="#top"
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "10px",
-                            textDecoration: "none",
-                            color: palette.ink,
-                        }}
-                    >
-                        <span
-                            style={{
-                                width: "30px",
-                                height: "30px",
-                                borderRadius: "9px",
-                                backgroundColor: palette.primary,
-                                color: palette.onPrimary,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontWeight: 800,
-                                fontSize: "16px",
-                            }}
-                        >
-                            R
-                        </span>
-                        <span
-                            className="relay-lp-heading"
-                            style={{ fontSize: "21px", fontWeight: 800, letterSpacing: "-0.02em" }}
-                        >
-                            relay
-                        </span>
-                    </a>
-
-                    <nav
-                        aria-label="Landing navigation"
-                        style={{ display: "flex", alignItems: "center", gap: "24px", fontSize: "14px", fontWeight: 500 }}
-                    >
-                        <a href="#top" style={{ color: palette.ink, textDecoration: "none", fontWeight: 700 }}>Home</a>
-                        <a href="#features" style={{ color: palette.muted, textDecoration: "none" }}>Features</a>
-                        <button
-                            type="button"
-                            onClick={onOpenDiscover}
-                            style={{
-                                background: "none",
-                                border: "none",
-                                padding: 0,
-                                color: palette.primary,
-                                fontSize: "14px",
-                                fontWeight: 700,
-                                fontFamily: "inherit",
-                                cursor: "pointer",
-                            }}
-                        >
-                            Discover Events{registeredCount > 0 ? ` (${registeredCount})` : ""}
-                        </button>
-                        <a href="#about" style={{ color: palette.muted, textDecoration: "none" }}>About</a>
-                    </nav>
-
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                        <button
-                            type="button"
-                            onClick={onOpenLogin}
-                            style={{
-                                background: "none",
-                                border: "none",
-                                padding: "8px 12px",
-                                color: palette.ink,
-                                fontSize: "14px",
-                                fontWeight: 600,
-                                fontFamily: "inherit",
-                                cursor: "pointer",
-                            }}
-                        >
-                            Login
-                        </button>
-                        <button
-                            type="button"
-                            onClick={onOpenDiscover}
-                            style={{
-                                backgroundColor: palette.primary,
-                                color: palette.onPrimary,
-                                border: "none",
-                                borderRadius: "10px",
-                                padding: "9px 16px",
-                                fontSize: "14px",
-                                fontWeight: 700,
-                                fontFamily: "inherit",
-                                cursor: "pointer",
-                            }}
-                        >
-                            Get started
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            {/* Hero Section */}
-            <section id="top" style={{ maxWidth: "1240px", margin: "0 auto", padding: "52px 28px 44px" }}>
-                <div className="relay-lp-hero-grid">
-                    <div>
-                        <div
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "6px",
-                                backgroundColor: palette.sageBg,
-                                color: palette.sageText,
-                                padding: "5px 12px",
-                                borderRadius: "999px",
-                                fontSize: "12.5px",
-                                fontWeight: 700,
-                                marginBottom: "16px",
-                            }}
-                        >
-                            <span>•</span>
-                            <span>Club operations for colleges</span>
-                        </div>
-
-                        <h1
-                            className="relay-lp-heading"
-                            style={{
-                                fontSize: "clamp(34px, 4.6vw, 52px)",
-                                lineHeight: 1.08,
-                                fontWeight: 800,
-                                letterSpacing: "-0.025em",
-                                margin: "0 0 16px",
-                                color: palette.ink,
-                            }}
-                        >
-                            Everything your clubs need. All in one place.
-                        </h1>
-
-                        <p
-                            style={{
-                                margin: "0 0 24px",
-                                fontSize: "16px",
-                                lineHeight: 1.6,
-                                color: palette.muted,
-                                maxWidth: "500px",
-                            }}
-                        >
-                            Relay brings events, teams, tasks and club operations together in one organised workspace.
-                        </p>
-
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "32px" }}>
-                            <button
-                                type="button"
-                                onClick={onOpenDiscover}
-                                style={{
-                                    backgroundColor: palette.primary,
-                                    color: palette.onPrimary,
-                                    border: "none",
-                                    borderRadius: "10px",
-                                    padding: "11px 18px",
-                                    fontSize: "14px",
-                                    fontWeight: 700,
-                                    fontFamily: "inherit",
-                                    cursor: "pointer",
-                                }}
-                            >
-                                Explore Relay →
-                            </button>
-                            <a
-                                href="#features"
-                                style={{
-                                    backgroundColor: palette.surface,
-                                    color: palette.ink,
-                                    border: `1px solid ${palette.border}`,
-                                    borderRadius: "10px",
-                                    padding: "11px 18px",
-                                    fontSize: "14px",
-                                    fontWeight: 600,
-                                    textDecoration: "none",
-                                }}
-                            >
-                                Learn more
-                            </a>
-                        </div>
-
-                        <div
-                            style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                                gap: "16px",
-                                borderTop: `1px solid ${palette.border}`,
-                                paddingTop: "20px",
-                            }}
-                        >
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: "14px", color: palette.ink }}>Workspaces</div>
-                                <div style={{ fontSize: "12.5px", color: palette.muted, marginTop: "2px" }}>One per club</div>
-                            </div>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: "14px", color: palette.ink }}>Roles</div>
-                                <div style={{ fontSize: "12.5px", color: palette.muted, marginTop: "2px" }}>Member, lead, admin</div>
-                            </div>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: "14px", color: palette.ink }}>Privacy</div>
-                                <div style={{ fontSize: "12.5px", color: palette.muted, marginTop: "2px" }}>Club-isolated data</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Workspace Preview Card */}
-                    <div
-                        style={{
-                            backgroundColor: palette.surface,
-                            border: `1px solid ${palette.border}`,
-                            borderRadius: "18px",
-                            overflow: "hidden",
-                            display: "grid",
-                            gridTemplateColumns: "152px minmax(0, 1fr)",
-                        }}
-                    >
-                        <div
-                            style={{
-                                backgroundColor: palette.sidebarBg,
-                                color: palette.sidebarText,
-                                padding: "18px 12px",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "6px",
-                            }}
-                        >
-                            <div
-                                className="relay-lp-heading"
-                                style={{ color: palette.onPrimary, fontWeight: 800, fontSize: "16px", padding: "0 8px 10px" }}
-                            >
-                                relay
-                            </div>
-                            {["Home", "Discover Events", "Clubs", "Tasks", "Resources"].map((item, idx) => (
-                                <div
-                                    key={item}
-                                    onClick={idx === 1 ? onOpenDiscover : undefined}
-                                    style={{
-                                        padding: "8px 10px",
-                                        borderRadius: "8px",
-                                        fontSize: "12.5px",
-                                        fontWeight: idx === 0 ? 700 : 500,
-                                        backgroundColor: idx === 0 ? palette.sidebarActive : "transparent",
-                                        color: idx === 0 ? palette.onPrimary : palette.sidebarText,
-                                        cursor: idx === 1 ? "pointer" : "default",
-                                    }}
-                                >
-                                    {item}
-                                </div>
-                            ))}
-                        </div>
-
-                        <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-                            <div>
-                                <div className="relay-lp-heading" style={{ fontSize: "18px", fontWeight: 700, color: palette.ink }}>
-                                    Good morning, Swara
-                                </div>
-                                <div style={{ fontSize: "12.5px", color: palette.muted }}>
-                                    Here&apos;s what&apos;s happening across your clubs.
-                                </div>
-                            </div>
-
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
-                                {[
-                                    { label: "Clubs", value: "2" },
-                                    { label: "Upcoming", value: "3" },
-                                    { label: "Pending Tasks", value: "4" },
-                                ].map((stat) => (
-                                    <div
-                                        key={stat.label}
-                                        style={{
-                                            border: `1px solid ${palette.border}`,
-                                            backgroundColor: palette.pageBg,
-                                            borderRadius: "10px",
-                                            padding: "10px 8px",
-                                            textAlign: "center",
-                                        }}
-                                    >
-                                        <div style={{ fontSize: "11px", color: palette.muted }}>{stat.label}</div>
-                                        <div className="relay-lp-heading" style={{ fontSize: "18px", fontWeight: 800, color: palette.ink, marginTop: "2px" }}>
-                                            {stat.value}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div style={{ fontSize: "12px", fontWeight: 700, color: palette.ink }}>Upcoming events</div>
-
-                            {[
-                                { title: "Founders' Fireside", meta: "E-Cell • 5:00 PM" },
-                                { title: "Figma Workshop", meta: "Design Club • 2:00 PM" },
-                            ].map((ev) => (
-                                <div
-                                    key={ev.title}
-                                    onClick={onOpenDiscover}
-                                    style={{
-                                        border: `1px solid ${palette.border}`,
-                                        borderRadius: "10px",
-                                        padding: "10px 12px",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "space-between",
-                                        gap: "8px",
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    <div>
-                                        <div style={{ fontSize: "13px", fontWeight: 700, color: palette.ink }}>{ev.title}</div>
-                                        <div style={{ fontSize: "11.5px", color: palette.muted }}>{ev.meta}</div>
-                                    </div>
-                                    <span
-                                        style={{
-                                            backgroundColor: palette.sageBg,
-                                            color: palette.sageText,
-                                            fontSize: "11px",
-                                            fontWeight: 700,
-                                            padding: "4px 9px",
-                                            borderRadius: "999px",
-                                        }}
-                                    >
-                                        Registered
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Features Section */}
-            <section
-                id="features"
-                style={{
                     maxWidth: "1240px",
                     margin: "0 auto",
-                    padding: "36px 28px 64px",
-                    borderTop: `1px solid ${palette.border}`,
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
                 }}
             >
-                <div style={{ textAlign: "center", marginBottom: "28px" }}>
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (typeof onLogin === "function") {
+                            onLogin();
+                        } else {
+                            goToSection("discover");
+                        }
+                    }}
+                    style={{
+                        backgroundColor: "#FFFFFF",
+                        color: "#1C1B18",
+                        border: "1px solid #DFD9CC",
+                        borderRadius: "10px",
+                        padding: "8px 18px",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        boxShadow: "0 2px 6px rgba(24, 28, 36, 0.05)",
+                        transition: "all 180ms ease",
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = "#F3EFE6";
+                        e.currentTarget.style.borderColor = "#CFC7B6";
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "#FFFFFF";
+                        e.currentTarget.style.borderColor = "#DFD9CC";
+                    }}
+                >
+                    Login
+                </button>
+            </header>
+
+            {/* Center Hero + Explore Relay CTA + BookMyShow-Style Category Cards */}
+            <main
+                style={{
+                    width: "100%",
+                    maxWidth: "920px",
+                    margin: "0 auto",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    textAlign: "center",
+                    padding: "12px 0",
+                }}
+            >
+                {/* Relay Logo Mark */}
+                <div
+                    style={{
+                        width: "68px",
+                        height: "68px",
+                        borderRadius: "18px",
+                        background: "linear-gradient(145deg, #3B66F5 0%, #2448D8 100%)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        boxShadow: "0 12px 26px rgba(37, 74, 224, 0.25)",
+                        marginBottom: "14px",
+                    }}
+                >
+                    <svg
+                        width="34"
+                        height="34"
+                        viewBox="0 0 36 36"
+                        fill="none"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M11 27V15.5C11 11.3579 14.3579 8 18.5 8H25V14.5H19.5C18.1193 14.5 17 15.6193 17 17V27H11Z"
+                            fill="#FFFFFF"
+                        />
+                        <rect
+                            x="11"
+                            y="8"
+                            width="6"
+                            height="9"
+                            rx="2"
+                            fill="rgba(255,255,255,0.42)"
+                        />
+                    </svg>
+                </div>
+
+                {/* Brand Name & Tagline */}
+                <h1
+                    style={{
+                        margin: 0,
+                        fontSize: "clamp(36px, 5vw, 48px)",
+                        fontWeight: 800,
+                        letterSpacing: "-0.03em",
+                        color: "#151922",
+                        lineHeight: 1.1,
+                    }}
+                >
+                    Relay
+                </h1>
+
+                <p
+                    style={{
+                        margin: "8px 0 12px",
+                        fontSize: "17px",
+                        color: "#525866",
+                        fontWeight: 400,
+                    }}
+                >
+                    Your campus events &amp; clubs hub
+                </p>
+
+                {/* Campus Location Pill */}
+                <div
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "5px 14px",
+                        borderRadius: "999px",
+                        backgroundColor: "#F4F0E6",
+                        border: "1px solid #E2DDD2",
+                        fontSize: "12.5px",
+                        fontWeight: 600,
+                        color: "#4B4840",
+                        marginBottom: "18px",
+                    }}
+                >
+                    <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2.2" />
+                    </svg>
+                    <span>JSPM RSCOE</span>
+                </div>
+
+                {/* Primary Explore Relay CTA */}
+                <button
+                    type="button"
+                    onClick={handleExploreRelay}
+                    onMouseEnter={() => setExploreHovered(true)}
+                    onMouseLeave={() => setExploreHovered(false)}
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        background: exploreHovered
+                            ? "linear-gradient(135deg, #244EE8 0%, #1C3FC4 100%)"
+                            : "linear-gradient(135deg, #2D5BFF 0%, #2448D8 100%)",
+                        color: "#FFFFFF",
+                        border: "none",
+                        borderRadius: "999px",
+                        padding: "12px 26px",
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        letterSpacing: "-0.01em",
+                        cursor: "pointer",
+                        boxShadow: exploreHovered
+                            ? "0 12px 24px rgba(45, 91, 255, 0.34)"
+                            : "0 8px 18px rgba(45, 91, 255, 0.25)",
+                        transform: exploreHovered ? "translateY(-2px)" : "translateY(0)",
+                        transition: "all 180ms ease",
+                        marginBottom: "28px",
+                    }}
+                >
+                    <span>Explore Relay</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+
+                {/* Two Main Cards Grid */}
+                <div
+                    style={{
+                        width: "100%",
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
+                        gap: "24px",
+                        textAlign: "left",
+                    }}
+                >
+                    {/* Card 1: Events */}
                     <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => goToSection("discover")}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                goToSection("discover");
+                            }
+                        }}
+                        onMouseEnter={() => setHoveredCard("events")}
+                        onMouseLeave={() => setHoveredCard(null)}
                         style={{
-                            fontSize: "12px",
-                            fontWeight: 700,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.08em",
-                            color: palette.primary,
-                            marginBottom: "6px",
+                            backgroundColor: "#FFFFFF",
+                            borderRadius: "20px",
+                            padding: "14px 14px 22px",
+                            border:
+                                hoveredCard === "events"
+                                    ? "1px solid #2D5BFF"
+                                    : "1px solid #E6E1D6",
+                            boxShadow:
+                                hoveredCard === "events"
+                                    ? "0 20px 38px rgba(24, 28, 36, 0.11)"
+                                    : "0 10px 26px rgba(24, 28, 36, 0.06)",
+                            transform:
+                                hoveredCard === "events" ? "translateY(-5px)" : "translateY(0)",
+                            transition: "all 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            cursor: "pointer",
+                            display: "flex",
+                            flexDirection: "column",
                         }}
                     >
-                        Features
-                    </div>
-                    <h2
-                        className="relay-lp-heading"
-                        style={{ fontSize: "clamp(24px, 3vw, 32px)", fontWeight: 800, margin: 0, color: palette.ink }}
-                    >
-                        One workspace for the organised side of club life.
-                    </h2>
-                </div>
-
-                <div className="relay-lp-features-grid">
-                    {[
-                        {
-                            title: "Club Workspaces",
-                            desc: "A dedicated, private workspace for every club with isolated members, tasks, and resources.",
-                        },
-                        {
-                            title: "Event Management",
-                            desc: "Publish events, manage registrations, and track attendance without scattered spreadsheets.",
-                        },
-                        {
-                            title: "Task Assignments",
-                            desc: "Assign responsibilities, monitor deadlines, and track progress across every club team.",
-                        },
-                    ].map((feat) => (
+                        {/* Events Illustrated Banner */}
                         <div
-                            key={feat.title}
                             style={{
-                                backgroundColor: palette.surface,
-                                border: `1px solid ${palette.border}`,
-                                borderRadius: "16px",
-                                padding: "22px",
+                                position: "relative",
+                                height: "164px",
+                                borderRadius: "14px",
+                                overflow: "hidden",
+                                background:
+                                    "linear-gradient(135deg, #FF7B54 0%, #FF5E7E 48%, #4F5BD5 100%)",
+                                marginBottom: "18px",
                             }}
                         >
-                            <h3 className="relay-lp-heading" style={{ fontSize: "18px", fontWeight: 700, margin: "0 0 8px", color: palette.ink }}>
-                                {feat.title}
-                            </h3>
-                            <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.55, color: palette.muted }}>
-                                {feat.desc}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </section>
+                            <svg
+                                viewBox="0 0 400 180"
+                                width="100%"
+                                height="100%"
+                                preserveAspectRatio="xMidYMid slice"
+                                aria-hidden="true"
+                            >
+                                <polygon
+                                    points="310,0 245,180 345,180"
+                                    fill="rgba(255,244,180,0.22)"
+                                />
+                                <polygon
+                                    points="355,0 300,180 395,180"
+                                    fill="rgba(255,244,180,0.16)"
+                                />
+                                <path
+                                    d="M0,12 Q85,42 175,10"
+                                    stroke="#232946"
+                                    strokeWidth="2.5"
+                                    fill="none"
+                                />
+                                <polygon points="22,19 38,24 27,37" fill="#FFD166" />
+                                <polygon points="56,27 74,29 63,43" fill="#06D6A0" />
+                                <polygon points="92,28 110,26 101,41" fill="#FFFFFF" />
+                                <polygon points="128,22 145,17 139,33" fill="#FFD166" />
 
-            {/* Footer */}
+                                <g transform="translate(68, 42) rotate(-7)">
+                                    <rect
+                                        x="0"
+                                        y="8"
+                                        width="76"
+                                        height="72"
+                                        rx="10"
+                                        fill="#FFFDF9"
+                                        stroke="#1E2433"
+                                        strokeWidth="2.5"
+                                    />
+                                    <path
+                                        d="M0 18 C0 12 5 8 10 8 H66 C71 8 76 12 76 18 V26 H0 Z"
+                                        fill="#FF6B6B"
+                                    />
+                                    <rect x="14" y="36" width="10" height="10" rx="2" fill="#CBD5E1" />
+                                    <rect x="32" y="36" width="10" height="10" rx="2" fill="#FF6B6B" />
+                                    <rect x="50" y="36" width="10" height="10" rx="2" fill="#CBD5E1" />
+                                    <rect x="14" y="54" width="10" height="10" rx="2" fill="#CBD5E1" />
+                                    <rect x="32" y="54" width="10" height="10" rx="2" fill="#CBD5E1" />
+                                </g>
+
+                                <g transform="translate(152, 46) rotate(12)">
+                                    <rect
+                                        x="0"
+                                        y="0"
+                                        width="96"
+                                        height="54"
+                                        rx="8"
+                                        fill="#FFD166"
+                                        stroke="#1E2433"
+                                        strokeWidth="2.5"
+                                    />
+                                    <line
+                                        x1="66"
+                                        y1="4"
+                                        x2="66"
+                                        y2="50"
+                                        stroke="#1E2433"
+                                        strokeWidth="2"
+                                        strokeDasharray="4 4"
+                                    />
+                                    <rect x="12" y="13" width="42" height="8" rx="3" fill="#F77F00" />
+                                    <rect x="12" y="28" width="30" height="6" rx="3" fill="#E09F3E" />
+                                </g>
+
+                                <path
+                                    d="M235,180 C240,148 262,148 268,180 Z M270,180 C276,142 302,142 308,180 Z M312,180 C318,146 344,146 350,180 Z M352,180 C358,150 382,150 388,180 Z"
+                                    fill="#1E2238"
+                                />
+                            </svg>
+
+                            {/* Live Events Pill */}
+                            <span
+                                style={{
+                                    position: "absolute",
+                                    right: "12px",
+                                    bottom: "12px",
+                                    backgroundColor: "rgba(255, 255, 255, 0.92)",
+                                    color: "#1B1F2A",
+                                    fontSize: "12px",
+                                    fontWeight: 700,
+                                    padding: "5px 12px",
+                                    borderRadius: "999px",
+                                    boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
+                                }}
+                            >
+                                {eventsCount} live events
+                            </span>
+                        </div>
+
+                        {/* Card Content */}
+                        <div style={{ padding: "0 8px" }}>
+                            <h2
+                                style={{
+                                    margin: "0 0 6px",
+                                    fontSize: "24px",
+                                    fontWeight: 800,
+                                    color: "#151922",
+                                    letterSpacing: "-0.02em",
+                                }}
+                            >
+                                Events
+                            </h2>
+                            <p
+                                style={{
+                                    margin: "0 0 18px",
+                                    fontSize: "14px",
+                                    color: "#5B6170",
+                                    lineHeight: 1.45,
+                                }}
+                            >
+                                Workshops, fests, fusions &amp; registrations
+                            </p>
+                            <span
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    backgroundColor: "#2D5BFF",
+                                    color: "#FFFFFF",
+                                    fontSize: "14px",
+                                    fontWeight: 600,
+                                    padding: "10px 18px",
+                                    borderRadius: "999px",
+                                    boxShadow: "0 6px 14px rgba(45, 91, 255, 0.26)",
+                                }}
+                            >
+                                <span>Browse Events</span>
+                                <span aria-hidden="true">→</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Card 2: Clubs */}
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => goToSection("clubs")}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                goToSection("clubs");
+                            }
+                        }}
+                        onMouseEnter={() => setHoveredCard("clubs")}
+                        onMouseLeave={() => setHoveredCard(null)}
+                        style={{
+                            backgroundColor: "#FFFFFF",
+                            borderRadius: "20px",
+                            padding: "14px 14px 22px",
+                            border:
+                                hoveredCard === "clubs"
+                                    ? "1px solid #2D5BFF"
+                                    : "1px solid #E6E1D6",
+                            boxShadow:
+                                hoveredCard === "clubs"
+                                    ? "0 20px 38px rgba(24, 28, 36, 0.11)"
+                                    : "0 10px 26px rgba(24, 28, 36, 0.06)",
+                            transform:
+                                hoveredCard === "clubs" ? "translateY(-5px)" : "translateY(0)",
+                            transition: "all 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            cursor: "pointer",
+                            display: "flex",
+                            flexDirection: "column",
+                        }}
+                    >
+                        {/* Clubs Illustrated Banner */}
+                        <div
+                            style={{
+                                position: "relative",
+                                height: "164px",
+                                borderRadius: "14px",
+                                overflow: "hidden",
+                                background:
+                                    "linear-gradient(135deg, #FFD166 0%, #F9C74F 55%, #F4A261 100%)",
+                                marginBottom: "18px",
+                            }}
+                        >
+                            <svg
+                                viewBox="0 0 400 180"
+                                width="100%"
+                                height="100%"
+                                preserveAspectRatio="xMidYMid slice"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M0,10 Q90,38 165,8"
+                                    stroke="#1E2433"
+                                    strokeWidth="2.2"
+                                    fill="none"
+                                />
+                                <polygon points="24,16 40,21 29,34" fill="#EF476F" />
+                                <polygon points="62,24 80,26 69,40" fill="#118AB2" />
+                                <polygon points="104,23 122,20 113,35" fill="#06D6A0" />
+
+                                <path
+                                    d="M235,8 Q310,38 400,10"
+                                    stroke="#1E2433"
+                                    strokeWidth="2.2"
+                                    fill="none"
+                                />
+                                <polygon points="275,20 293,23 283,35" fill="#EF476F" />
+                                <polygon points="318,26 336,24 327,40" fill="#118AB2" />
+                                <polygon points="358,21 374,16 369,34" fill="#06D6A0" />
+
+                                <circle cx="52" cy="96" r="14" fill="#8D5524" />
+                                <path d="M28,180 C30,132 74,132 76,180 Z" fill="#2A9D8F" />
+                                <circle cx="104" cy="104" r="13" fill="#C68642" />
+                                <path d="M82,180 C84,138 124,138 126,180 Z" fill="#E76F51" />
+
+                                <g transform="translate(154, 34)">
+                                    <path
+                                        d="M46,6 L84,20 V56 C84,82 66,100 46,110 C26,100 8,82 8,56 V20 Z"
+                                        fill="#1D3557"
+                                        stroke="#FFFDF9"
+                                        strokeWidth="4"
+                                    />
+                                    <circle cx="46" cy="48" r="22" fill="#457B9D" />
+                                    <circle cx="46" cy="43" r="6" fill="#FFD166" />
+                                    <circle cx="35" cy="47" r="5" fill="#FFFDF9" />
+                                    <circle cx="57" cy="47" r="5" fill="#FFFDF9" />
+                                    <path d="M31,63 C34,53 58,53 61,63 Z" fill="#FFFDF9" />
+                                </g>
+
+                                <circle cx="296" cy="104" r="13" fill="#E0AC69" />
+                                <path d="M274,180 C276,138 316,138 318,180 Z" fill="#3A86FF" />
+                                <circle cx="348" cy="96" r="14" fill="#6F4E37" />
+                                <path d="M324,180 C326,132 370,132 372,180 Z" fill="#EF476F" />
+                            </svg>
+
+                            {/* Clubs Active Pill */}
+                            <span
+                                style={{
+                                    position: "absolute",
+                                    right: "12px",
+                                    bottom: "12px",
+                                    backgroundColor: "rgba(255, 255, 255, 0.92)",
+                                    color: "#1B1F2A",
+                                    fontSize: "12px",
+                                    fontWeight: 700,
+                                    padding: "5px 12px",
+                                    borderRadius: "999px",
+                                    boxShadow: "0 4px 10px rgba(0,0,0,0.12)",
+                                }}
+                            >
+                                {clubsCount} clubs active
+                            </span>
+                        </div>
+
+                        {/* Card Content */}
+                        <div style={{ padding: "0 8px" }}>
+                            <h2
+                                style={{
+                                    margin: "0 0 6px",
+                                    fontSize: "24px",
+                                    fontWeight: 800,
+                                    color: "#151922",
+                                    letterSpacing: "-0.02em",
+                                }}
+                            >
+                                Clubs
+                            </h2>
+                            <p
+                                style={{
+                                    margin: "0 0 18px",
+                                    fontSize: "14px",
+                                    color: "#5B6170",
+                                    lineHeight: 1.45,
+                                }}
+                            >
+                                Student communities, chapters &amp; member spaces
+                            </p>
+                            <span
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    backgroundColor: "#2D5BFF",
+                                    color: "#FFFFFF",
+                                    fontSize: "14px",
+                                    fontWeight: 600,
+                                    padding: "10px 18px",
+                                    borderRadius: "999px",
+                                    boxShadow: "0 6px 14px rgba(45, 91, 255, 0.26)",
+                                }}
+                            >
+                                <span>Explore Clubs</span>
+                                <span aria-hidden="true">→</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            {/* Bottom Caption & Progress Dots */}
             <footer
-                id="about"
                 style={{
+                    width: "100%",
                     textAlign: "center",
-                    padding: "24px",
-                    borderTop: `1px solid ${palette.border}`,
-                    color: palette.muted,
-                    fontSize: "13px",
-                    backgroundColor: palette.surface,
+                    paddingTop: "16px",
                 }}
             >
-                Relay — Centralized College Club Management
+                <p
+                    style={{
+                        margin: "0 0 10px",
+                        fontSize: "12.5px",
+                        color: "#6A6860",
+                        fontWeight: 500,
+                    }}
+                >
+                    JSPM RSCOE • Campus Club Workspace
+                </p>
+                <div
+                    style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                    }}
+                    aria-hidden="true"
+                >
+                    <span
+                        style={{
+                            width: "18px",
+                            height: "5px",
+                            borderRadius: "999px",
+                            backgroundColor: "#4E4B42",
+                        }}
+                    />
+                    <span
+                        style={{
+                            width: "5px",
+                            height: "5px",
+                            borderRadius: "50%",
+                            backgroundColor: "#C8C2B4",
+                        }}
+                    />
+                    <span
+                        style={{
+                            width: "5px",
+                            height: "5px",
+                            borderRadius: "50%",
+                            backgroundColor: "#C8C2B4",
+                        }}
+                    />
+                </div>
             </footer>
         </div>
     );

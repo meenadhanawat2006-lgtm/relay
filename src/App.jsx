@@ -1,3 +1,5 @@
+
+import "./relayTheme.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CAMPUS_CLUBS, CATEGORIES, EVENTS_DATA } from "./eventsData";
 import LandingPage from "./LandingPage";
@@ -385,6 +387,7 @@ function EventPosterArtwork({ type, alt, isBanner = false }) {
 const NAV_ITEMS = [
   { id: "home", label: "Home", icon: IconHome },
   { id: "discover", label: "Discover Events", icon: IconCalendar },
+  { id: "calendar", label: "Calendar", icon: IconCalendar },
   { id: "clubs", label: "Clubs", icon: IconUsers },
   { id: "tasks", label: "Tasks", icon: IconCheckSquare },
   { id: "resources", label: "Resources", icon: IconFolder },
@@ -578,9 +581,12 @@ export default function App() {
   if (activeNav === "home") {
     return (
       <LandingPage
-        onOpenDiscover={() => handleNavSelect("discover")}
-        onOpenLogin={() => handleNavSelect("discover")}
-        registeredCount={registeredIds.length}
+        onNavigate={(section) => handleNavSelect(section)}
+        onExplore={() => handleNavSelect("discover")}
+        onOpenEvents={() => handleNavSelect("discover")}
+        onOpenClubs={() => handleNavSelect("clubs")}
+        onLogin={() => handleNavSelect("discover")}
+        eventsCount={EVENTS_DATA.length}
       />
     );
   }
@@ -704,7 +710,8 @@ export default function App() {
                   title={compact ? item.label : undefined}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => handleNavSelect(item.id)}
-                  className="relay-focus"
+                  className={isActive ? "relay-focus relay-theme-nav-btn is-active" : "relay-focus relay-theme-nav-btn"}
+
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -975,8 +982,83 @@ export default function App() {
             Home
           </button>
         </header>
+        {activeNav === "calendar" ? (
+          <main style={{ width: "100%", padding: "32px 32px 72px" }}>
+            <div style={{ maxWidth: "1080px", margin: "0 auto" }}>
+              <div style={{ marginBottom: "24px" }}>
+                <h1 className="relay-heading" style={{ fontSize: "30px", margin: "0 0 6px" }}>
+                  Event Calendar
+                </h1>
+                <p style={{ margin: 0, fontSize: "14.5px", color: "#5C635E" }}>
+                  Upcoming workshops, fests &amp; club schedules at JSPM RSCOE
+                </p>
+              </div>
 
-        {activeNav === "clubs" ? (
+              <div style={{ display: "grid", gap: "14px" }}>
+                {EVENTS_DATA.map((ev) => (
+                  <div
+                    key={ev.id}
+                    onClick={() => openEventDetails(ev.id)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "16px",
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #E5E0D5",
+                      borderRadius: "16px",
+                      padding: "16px 20px",
+                      cursor: "pointer",
+                      boxShadow: "0 4px 14px rgba(24, 28, 36, 0.04)",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                      <div
+                        style={{
+                          minWidth: "68px",
+                          textAlign: "center",
+                          backgroundColor: "#EEF2FF",
+                          border: "1px solid #D6E0FF",
+                          borderRadius: "12px",
+                          padding: "8px 10px",
+                          color: "#2D5BFF",
+                          fontWeight: 800,
+                          fontSize: "13px",
+                        }}
+                      >
+                        {ev.dateLabel || ev.date || "DEC"}
+                      </div>
+                      <div>
+                        <div style={{ fontSize: "16px", fontWeight: 700, color: "#151922" }}>
+                          {ev.title}
+                        </div>
+                        <div style={{ fontSize: "13px", color: "#5C635E", marginTop: "3px" }}>
+                          {ev.club} • {ev.venue} {ev.time ? `• ${ev.time}` : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      style={{
+                        backgroundColor: "#2D5BFF",
+                        color: "#FFFFFF",
+                        fontSize: "13px",
+                        fontWeight: 600,
+                        padding: "8px 16px",
+                        borderRadius: "999px",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      View event →
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </main>
+        ) : activeNav === "clubs" ? (
+
+
           <main style={{ width: "100%", padding: "32px 32px 72px" }}>
             <div style={{ marginBottom: "24px" }}>
               <h1 className="relay-heading" style={{ fontSize: "30px", margin: "0 0 6px" }}>
